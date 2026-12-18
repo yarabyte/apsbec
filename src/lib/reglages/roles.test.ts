@@ -30,6 +30,16 @@ describe("rôles du bureau", () => {
     expect(
       pinAChangerApresAttribution(["MEMBRE"], ["BUREAU", "MEMBRE"], 4, false),
     ).toBe(false);
+    expect(
+      pinAChangerApresAttribution(["MEMBRE"], ["COACH", "MEMBRE"], 4, false),
+    ).toBe(false);
+  });
+
+  it("place Coach avant Membre dans l'ordre des rôles", () => {
+    expect(rolesApresAttribution(["MEMBRE"], "COACH", true)).toEqual([
+      "COACH",
+      "MEMBRE",
+    ]);
   });
 
   it("relâche l'obligation quand le compte n'a plus de rôle sensible", () => {

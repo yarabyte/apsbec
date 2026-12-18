@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { FormulairePin } from "@/components/espace/formulaire-pin";
-import { aRoleBureau } from "@/lib/auth/roles";
+import { destinationApresConnexion } from "@/lib/auth/roles";
 import { exigePinSix } from "@/lib/auth/pin";
 import { requireSession } from "@/lib/auth/session";
 import { messageNouveauPin } from "@/lib/espace/pin-schema";
@@ -15,7 +15,7 @@ export default async function PageChangerPin() {
   const session = await requireSession();
   const sixChiffres = exigePinSix(session.membre.roles);
   const obligatoire = session.membre.pinAChanger;
-  const retour = aRoleBureau(session.membre.roles) ? "/accueil" : "/ma-situation";
+  const retour = destinationApresConnexion(session.membre.roles);
 
   return (
     <div className="flex flex-col gap-4">

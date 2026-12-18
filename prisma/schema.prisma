@@ -12,6 +12,7 @@ enum Role {
   TRESORIER
   PRESIDENT
   BUREAU
+  COACH
   MEMBRE
 }
 

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { StatutMembre } from "@prisma/client";
+import { Role, StatutMembre } from "@prisma/client";
 
 import { ListeMembres } from "@/components/membres/liste-membres";
-import { ROLES_BUREAU } from "@/lib/auth/roles";
+import { ROLES_VOIR_MEMBRES } from "@/lib/auth/roles";
 import { requireRole } from "@/lib/auth/session";
 import { todayDouala } from "@/lib/dates";
 import { prisma } from "@/lib/db";
@@ -20,11 +20,16 @@ export default async function PageMembres({
 }: {
   searchParams: Promise<{ filtre?: string }>;
 }) {
-  await requireRole(...ROLES_BUREAU);
+  const session = await requireRole(...ROLES_VOIR_MEMBRES);
   const { filtre } = await searchParams;
+  const peutValiderDemandes =
+    session.membre.roles.includes(Role.ADMIN) ||
+    session.membre.roles.includes(Role.TRESORIER);
   const [etats, demandesEnAttente] = await Promise.all([
     chargerTousLesEtats(todayDouala()),
-    prisma.membre.count({ where: { statut: StatutMembre.EN_ATTENTE } }),
+    peutValiderDemandes
+      ? prisma.membre.count({ where: { statut: StatutMembre.EN_ATTENTE } })
+      : Promise.resolve(0),
   ]);
   const lignes: LigneListe[] = etats
     .map((etat) => ({

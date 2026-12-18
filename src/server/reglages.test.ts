@@ -252,6 +252,39 @@ describe.skipIf(!prisma)("réglages", () => {
     ).toBe(true);
   });
 
+  it("met cotisant à false pour un coach et le restaure au retrait", async () => {
+    const admin = await prisma!.membre.create({
+      data: donnees("010", [Role.ADMIN, Role.MEMBRE], 6),
+    });
+    const coach = await prisma!.membre.create({
+      data: donnees("011", [Role.MEMBRE], 4),
+    });
+
+    const attribution = await modifierRole!(admin.id, coach.id, "COACH", true);
+    expect(attribution.ok).toBe(true);
+    if (attribution.ok) expect(attribution.message).toBe("Rôle attribué.");
+
+    const apresAttribution = await prisma!.membre.findUniqueOrThrow({
+      where: { id: coach.id },
+      select: { cotisant: true, roles: true },
+    });
+    expect(apresAttribution.cotisant).toBe(false);
+    expect(apresAttribution.roles).toEqual(
+      expect.arrayContaining([Role.COACH, Role.MEMBRE]),
+    );
+
+    const retrait = await modifierRole!(admin.id, coach.id, "COACH", false);
+    expect(retrait.ok).toBe(true);
+    if (retrait.ok) expect(retrait.message).toBe("Rôle retiré.");
+
+    const apresRetrait = await prisma!.membre.findUniqueOrThrow({
+      where: { id: coach.id },
+      select: { cotisant: true, roles: true },
+    });
+    expect(apresRetrait.cotisant).toBe(true);
+    expect(apresRetrait.roles).toEqual([Role.MEMBRE]);
+  });
+
   it("refuse de retirer le dernier administrateur", async () => {
     const gardien = await prisma!.membre.create({
       data: donnees("006", [Role.ADMIN, Role.MEMBRE], 6),

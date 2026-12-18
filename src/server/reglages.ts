@@ -30,6 +30,7 @@ import {
   statutTarif,
 } from "@/lib/reglages/tarifs";
 import type { CandidatRole, CategorieVue, LigneTarifVue } from "@/lib/reglages/types";
+import { recalculerMembre } from "@/server/ledger-service";
 import { recalculerImputationsParLots } from "@/server/recalcul-lots";
 
 export type { CandidatRole, CategorieVue, LigneTarifVue } from "@/lib/reglages/types";
@@ -117,7 +118,17 @@ export async function chargerReglages(
       where: {
         OR: [
           { statut: { in: STATUTS_ATTRIBUTION } },
-          { roles: { hasSome: [Role.ADMIN, Role.TRESORIER, Role.PRESIDENT, Role.BUREAU] } },
+          {
+            roles: {
+              hasSome: [
+                Role.ADMIN,
+                Role.TRESORIER,
+                Role.PRESIDENT,
+                Role.BUREAU,
+                Role.COACH,
+              ],
+            },
+          },
         ],
       },
       select: {
@@ -504,19 +515,27 @@ export async function modifierRole(
         membre.pinLongueur,
         membre.pinAChanger,
       );
+      const majCotisant =
+        role === "COACH" ? { cotisant: !attribuer } : {};
 
       await tx.membre.update({
         where: { id: membre.id },
         data: {
           roles: apres as Role[],
           pinAChanger,
+          ...majCotisant,
         },
       });
       await auditer(tx, acteurId, "ROLE_MODIFIE", "Membre", membre.id, {
         role: rolePrisma,
         attribuer,
         pinAChanger,
+        ...(role === "COACH" ? { cotisant: !attribuer } : {}),
       });
+
+      if (role === "COACH") {
+        await recalculerMembre(membre.id, tx);
+      }
 
       if (pinAChanger && !membre.pinAChanger) {
         return {

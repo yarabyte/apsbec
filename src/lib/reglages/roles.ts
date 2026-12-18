@@ -3,19 +3,28 @@ export const ROLES_GERABLES = [
   "TRESORIER",
   "PRESIDENT",
   "BUREAU",
+  "COACH",
 ] as const;
 
 export type RoleGerable = (typeof ROLES_GERABLES)[number];
 
 const ROLES_SENSIBLES = new Set<string>(["ADMIN", "TRESORIER", "PRESIDENT"]);
 
-const ORDRE = ["ADMIN", "TRESORIER", "PRESIDENT", "BUREAU", "MEMBRE"] as const;
+const ORDRE = [
+  "ADMIN",
+  "TRESORIER",
+  "PRESIDENT",
+  "BUREAU",
+  "COACH",
+  "MEMBRE",
+] as const;
 
 export const LIBELLES_ROLE: Record<RoleGerable, string> = {
   ADMIN: "Admin",
   TRESORIER: "Trésorier",
   PRESIDENT: "Président",
   BUREAU: "Bureau",
+  COACH: "Coach",
 };
 
 export function estRoleGerable(valeur: string): valeur is RoleGerable {

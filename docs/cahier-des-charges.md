@@ -26,25 +26,26 @@ L’outil web **apsbec.org** gère les environ 200 membres de l’APSBEC : inscr
 
 ## Rôles et droits d’accès
 
-Cinq rôles. Un même compte peut cumuler plusieurs rôles (par exemple Président et Admin). Le personnel du bureau et les membres se connectent tous avec leur numéro WhatsApp et un code PIN de 4 à 6 chiffres. Les rôles Admin, Trésorier et Président exigent un PIN de 6 chiffres.
+Six rôles. Un même compte peut cumuler plusieurs rôles (par exemple Président et Admin, ou Coach et Membre). Le personnel du bureau, les coachs et les membres se connectent tous avec leur numéro WhatsApp et un code PIN de 4 à 6 chiffres. Les rôles Admin, Trésorier et Président exigent un PIN de 6 chiffres. Un compte qui reçoit le rôle Coach a `cotisant = false` (il ne cotise pas) ; le retrait du rôle Coach remet `cotisant = true`.
 
-| Action | Admin | Trésorier | Président | Bureau | Membre |
-| --- | --- | --- | --- | --- | --- |
-| Modifier montants, jour limite, seuils | Oui | Non | Non | Non | Non |
-| Gérer les comptes du bureau et leurs rôles | Oui | Non | Non | Non | Non |
-| Valider ou refuser une inscription | Oui | Oui | Non | Non | Non |
-| Suspendre, réactiver, déclarer démission | Oui | Oui | Non | Non | Non |
-| Saisir un solde d’ouverture | Oui | Oui | Non | Non | Non |
-| Saisir ou annuler un versement | Non | Oui | Non | Non | Non |
-| Créer une cotisation exceptionnelle | Oui | Oui | Non | Non | Non |
-| Saisir une dépense | Non | Oui | Non | Non | Non |
-| Valider ou rejeter une dépense | Non | Non | Oui | Non | Non |
-| Générer les listes WhatsApp | Oui | Oui | Oui | Oui | Non |
-| Consulter tous les membres et la caisse | Oui | Oui | Oui | Oui | Non |
-| Réinitialiser le PIN d’un membre | Oui | Oui | Non | Non | Non |
-| Voir sa propre situation et ses reçus | Oui | Oui | Oui | Oui | Oui |
-| Gérer son carnet de mesures (personnel) | Oui | Oui | Oui | Oui | Oui |
-| Consulter le journal d’audit | Oui | Non | Oui | Non | Non |
+| Action | Admin | Trésorier | Président | Bureau | Coach | Membre |
+| --- | --- | --- | --- | --- | --- | --- |
+| Modifier montants, jour limite, seuils | Oui | Non | Non | Non | Non | Non |
+| Gérer les comptes du bureau et leurs rôles | Oui | Non | Non | Non | Non | Non |
+| Valider ou refuser une inscription | Oui | Oui | Non | Non | Non | Non |
+| Suspendre, réactiver, déclarer démission | Oui | Oui | Non | Non | Non | Non |
+| Saisir un solde d’ouverture | Oui | Oui | Non | Non | Non | Non |
+| Saisir ou annuler un versement | Non | Oui | Non | Non | Non | Non |
+| Créer une cotisation exceptionnelle | Oui | Oui | Non | Non | Non | Non |
+| Saisir une dépense | Non | Oui | Non | Non | Non | Non |
+| Valider ou rejeter une dépense | Non | Non | Oui | Non | Non | Non |
+| Générer les listes WhatsApp | Oui | Oui | Oui | Oui | Non | Non |
+| Consulter tous les membres | Oui | Oui | Oui | Oui | Oui | Non |
+| Consulter la caisse | Oui | Oui | Oui | Oui | Non | Non |
+| Réinitialiser le PIN d’un membre | Oui | Oui | Non | Non | Non | Non |
+| Voir sa propre situation et ses reçus | Oui | Oui | Oui | Oui | Oui | Oui |
+| Gérer son carnet de mesures (personnel) | Oui | Oui | Oui | Oui | Oui | Oui |
+| Consulter le journal d’audit | Oui | Non | Oui | Non | Non | Non |
 
 Un trésorier qui saisit une dépense ne peut pas la valider, même s’il est aussi président : la validation exige un autre compte.
 
@@ -135,6 +136,7 @@ Chaque écran est conçu pour un téléphone de 360 px de large, utilisé d’un
 | Président | Accueil · Membres · Dépenses à valider · Listes |
 | Admin | Accueil · Membres · Listes · Réglages |
 | Bureau | Accueil · Membres · Listes |
+| Coach | Membres |
 | Membre | Ma situation · Mes reçus · Exceptionnelles · Mesures |
 
 ### Écrans
@@ -232,10 +234,10 @@ _Évolution : −1,0 kg_
 
 ## Modèle de données
 
-Une seule table `Membre` porte à la fois les membres et les comptes du bureau : un trésorier est aussi un membre qui cotise. Un compte technique qui ne cotise pas a `cotisant = false`. Les montants sont des entiers en FCFA. Les mois sont des dates au 1er du mois. La table `Imputation` est un cache : elle est effacée puis recalculée pour un membre à chaque changement.
+Une seule table `Membre` porte à la fois les membres et les comptes du bureau : un trésorier est aussi un membre qui cotise. Un compte Coach (ou un compte technique) qui ne cotise pas a `cotisant = false`. Les montants sont des entiers en FCFA. Les mois sont des dates au 1er du mois. La table `Imputation` est un cache : elle est effacée puis recalculée pour un membre à chaque changement.
 
 ```prisma
-enum Role { ADMIN TRESORIER PRESIDENT BUREAU MEMBRE }
+enum Role { ADMIN TRESORIER PRESIDENT BUREAU COACH MEMBRE }
 enum StatutMembre { EN_ATTENTE ACTIF SUSPENDU DEMISSIONNAIRE REFUSE }
 enum TarifType { INSCRIPTION MENSUALITE }
 enum ModePaiement { ESPECES MOBILE_MONEY }
@@ -602,7 +604,7 @@ Lis les sections "Rôles et droits d'accès", "Parcours et écrans" (E1, E2) et 
 1. src/lib/auth : création de session (jeton de 32 octets aléatoires, stocké haché en SHA-256 dans Session), cookie "apsbec_session" httpOnly, secure, SameSite=Lax ; durée 30 jours si le compte n'a que le rôle MEMBRE, 12 heures sinon. getSession(), requireSession(), requireRole(...roles), logout().
 2. PIN : hachage argon2id. PIN de 4 à 6 chiffres pour un membre ; 6 chiffres exigés si le compte a ADMIN, TRESORIER ou PRESIDENT. Après 5 échecs, bloqueJusqua = maintenant + 15 min.
 3. E1 /inscription (public, mobile) : logo, nom, prénom, numéro WhatsApp, date de naissance (3 listes jour/mois/année plutôt qu'un calendrier), PIN et confirmation (inputmode numeric, masqués), case "J'accepte que mes informations servent à la gestion de l'APSBEC". Champ piège invisible "site". Limite de 5 envois par heure et par IP (compteur en mémoire, suffisant pour une instance). Numéro déjà connu : message "Ce numéro est déjà inscrit, contactez le trésorier". Crée le membre en EN_ATTENTE. Écran de fin : "Demande envoyée. Le trésorier va la valider."
-4. E2 /connexion : numéro + PIN ; un compte EN_ATTENTE voit "Votre inscription n'est pas encore validée" ; REFUSE et DEMISSIONNAIRE ne peuvent pas se connecter. Redirection après connexion : /accueil si le compte a un rôle du bureau, sinon /ma-situation.
+4. E2 /connexion : numéro + PIN ; un compte EN_ATTENTE voit "Votre inscription n'est pas encore validée" ; REFUSE et DEMISSIONNAIRE ne peuvent pas se connecter. Redirection après connexion : /accueil si le compte a un rôle du bureau, /membres s'il a Coach sans rôle de bureau, sinon /ma-situation.
 5. middleware.ts : protège tout sauf /inscription, /connexion, les fichiers statiques et le manifest.
 6. BottomNav alimentée selon les rôles (tableau "Onglets par rôle"). Un compte avec plusieurs rôles reçoit l'union, limitée à 5 onglets, dans cet ordre : Accueil, Membres, Encaisser, Caisse, Listes, Dépenses à valider, Réglages ; les onglets en trop vont dans un menu "Plus".
 
@@ -713,7 +715,7 @@ Vérification : un membre ne peut pas voir les données d'un autre même en modi
 Lis E15 et le tableau des paramètres dans "Règles de gestion".
 
 1. /reglages (ADMIN) en sections : Tarifs (historique des tarifs ; ajout d'un tarif avec date d'effet obligatoirement au 1er d'un mois futur ; aperçu "Ce changement s'appliquera aux mensualités à partir de <mois>"), Paiement (jour limite 1–28, seuil ❌ 1–12, numéro du trésorier), Caisse (solde initial, modifiable avec motif), Lien d'inscription (URL complète, boutons Copier et Partager sur WhatsApp avec un message d'invitation), Catégories de dépenses.
-2. Comptes du bureau : liste des membres qui ont un rôle autre que MEMBRE ; attribuer ou retirer un rôle à un membre existant (recherche). Interdit de retirer le dernier ADMIN. Un compte qui reçoit ADMIN, TRESORIER ou PRESIDENT avec un PIN de moins de 6 chiffres devra le changer à sa prochaine connexion.
+2. Comptes du bureau : liste des membres qui ont un rôle autre que MEMBRE ; attribuer ou retirer un rôle à un membre existant (recherche), y compris Coach. Attribuer Coach met `cotisant = false` ; le retirer remet `cotisant = true` et recalcule le membre. Interdit de retirer le dernier ADMIN. Un compte qui reçoit ADMIN, TRESORIER ou PRESIDENT avec un PIN de moins de 6 chiffres devra le changer à sa prochaine connexion.
 3. Journal d'audit (ADMIN, PRESIDENT) : liste filtrable par type d'action et par membre, du plus récent au plus ancien, 50 par page.
 4. Après chaque changement de tarif, de jour limite ou de seuil : recalcule les imputations de tous les membres dans une tâche (boucle par lots de 20) et affiche le temps pris.
 

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Role, StatutMembre, VersementType } from "@prisma/client";
 
 import { FicheMembre } from "@/components/membres/fiche-membre";
-import { ROLES_BUREAU } from "@/lib/auth/roles";
+import { ROLES_VOIR_MEMBRES } from "@/lib/auth/roles";
 import { requireRole } from "@/lib/auth/session";
 import { monthKey, todayDouala } from "@/lib/dates";
 import { etat } from "@/lib/ledger";
@@ -35,7 +35,7 @@ export default async function PageFicheMembre({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const session = await requireRole(...ROLES_BUREAU);
+  const session = await requireRole(...ROLES_VOIR_MEMBRES);
   const { id } = await params;
   const membre = await prisma.membre.findUnique({
     where: { id },

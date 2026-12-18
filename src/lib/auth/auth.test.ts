@@ -62,13 +62,21 @@ describe("durée et redirection", () => {
     expect(dureeSessionMs([Role.MEMBRE])).toBe(DUREE_MEMBRE_MS);
     expect(dureeSessionMs([Role.MEMBRE, Role.ADMIN])).toBe(DUREE_BUREAU_MS);
     expect(dureeSessionMs([Role.TRESORIER])).toBe(DUREE_BUREAU_MS);
+    expect(dureeSessionMs([Role.COACH, Role.MEMBRE])).toBe(DUREE_BUREAU_MS);
   });
 
-  it("envoie le bureau vers l'accueil", () => {
+  it("envoie le bureau vers l'accueil et le coach vers les membres", () => {
     expect(destinationApresConnexion([Role.MEMBRE])).toBe("/ma-situation");
     expect(destinationApresConnexion([Role.ADMIN, Role.MEMBRE])).toBe(
       "/accueil",
     );
+    expect(destinationApresConnexion([Role.COACH, Role.MEMBRE])).toBe(
+      "/membres",
+    );
+    expect(destinationApresConnexion([Role.COACH])).toBe("/membres");
+    expect(
+      destinationApresConnexion([Role.ADMIN, Role.COACH, Role.MEMBRE]),
+    ).toBe("/accueil");
     expect(destinationApresConnexion([Role.ADMIN, Role.MEMBRE], true)).toBe(
       "/ma-situation/pin",
     );
@@ -105,6 +113,18 @@ describe("onglets par rôle", () => {
       "Accueil",
       "Membres",
       "Listes",
+    ]);
+    expect(ongletsPourRoles([Role.COACH]).map((onglet) => onglet.libelle)).toEqual([
+      "Membres",
+    ]);
+    expect(
+      ongletsPourRoles([Role.COACH, Role.MEMBRE]).map((onglet) => onglet.libelle),
+    ).toEqual([
+      "Membres",
+      "Ma situation",
+      "Mes reçus",
+      "Exceptionnelles",
+      "Mesures",
     ]);
     expect(ongletsPourRoles([Role.MEMBRE]).map((onglet) => onglet.libelle)).toEqual([
       "Ma situation",

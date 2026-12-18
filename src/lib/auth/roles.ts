@@ -13,9 +13,11 @@ export const ROLES_BUREAU = [
   Role.BUREAU,
 ] as const;
 
+export const ROLES_VOIR_MEMBRES = [...ROLES_BUREAU, Role.COACH] as const;
+
 const ROLES_PAR_HREF: Record<string, readonly Role[]> = {
   "/accueil": ROLES_BUREAU,
-  "/membres": ROLES_BUREAU,
+  "/membres": ROLES_VOIR_MEMBRES,
   "/encaisser": [Role.TRESORIER],
   "/caisse": [Role.TRESORIER],
   "/listes": ROLES_BUREAU,
@@ -32,7 +34,11 @@ export function peutGererExceptionnelles(roles: readonly Role[]): boolean {
 }
 
 export function aRoleBureau(roles: readonly Role[]): boolean {
-  return roles.some((role) => role !== Role.MEMBRE);
+  return ROLES_BUREAU.some((role) => roles.includes(role));
+}
+
+export function aRoleCoach(roles: readonly Role[]): boolean {
+  return roles.includes(Role.COACH);
 }
 
 export function peutConsulterJournal(roles: readonly Role[]): boolean {
@@ -44,7 +50,9 @@ export function destinationApresConnexion(
   pinAChanger = false,
 ): string {
   if (pinAChanger) return "/ma-situation/pin";
-  return aRoleBureau(roles) ? "/accueil" : "/ma-situation";
+  if (aRoleBureau(roles)) return "/accueil";
+  if (aRoleCoach(roles)) return "/membres";
+  return "/ma-situation";
 }
 
 export function dureeSessionMs(roles: readonly Role[]): number {
