@@ -31,8 +31,7 @@ import {
 } from "@/server/reglages";
 
 function rafraichir() {
-  revalidatePath("/reglages");
-  revalidatePath("/reglages/journal");
+  revalidatePath("/reglages", "layout");
   revalidatePath("/accueil");
   revalidatePath("/caisse");
   revalidatePath("/listes");

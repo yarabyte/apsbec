@@ -74,6 +74,24 @@ export function titreDePage(pathname: string, onglets: readonly Onglet[]): strin
   if (pathname === "/reglages/journal") {
     return "Journal";
   }
+  if (pathname === "/reglages/tarifs") {
+    return "Tarifs";
+  }
+  if (pathname === "/reglages/paiement") {
+    return "Paiement";
+  }
+  if (pathname === "/reglages/caisse") {
+    return "Caisse";
+  }
+  if (pathname === "/reglages/inscription") {
+    return "Lien d’inscription";
+  }
+  if (pathname === "/reglages/categories") {
+    return "Catégories";
+  }
+  if (pathname === "/reglages/bureau") {
+    return "Comptes du bureau";
+  }
 
   const connus = [...onglets, ...TOUS_LES_ONGLETS];
   const exact = connus.find((onglet) => onglet.href === pathname);

@@ -6,13 +6,16 @@ import { titreDePage, type Onglet } from "@/components/app-shell/onglets";
 export function EnTeteEspace({
   onglets,
   pathname,
+  nomConnecte,
 }: {
   onglets: Onglet[];
   pathname: string;
+  nomConnecte: string;
 }) {
   return (
     <AppHeader
       titre={titreDePage(pathname, onglets)}
+      nomConnecte={nomConnecte}
       action={
         <form action={deconnecter}>
           <button

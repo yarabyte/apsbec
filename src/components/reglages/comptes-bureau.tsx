@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EtatVide } from "@/components/ui/etat-vide";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import { correspondRecherche } from "@/lib/membres/liste";
 import {
   LIBELLES_ROLE,
@@ -82,9 +83,9 @@ export function ComptesBureau({
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-3">
-        <h3 className="text-sm font-semibold">Comptes actuels</h3>
+        <h3 className="text-sm font-semibold">Bureau actuel</h3>
         {bureau.length === 0 ? (
           <EtatVide>Aucun compte du bureau.</EtatVide>
         ) : (
@@ -101,14 +102,14 @@ export function ComptesBureau({
         )}
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-border pt-4">
+      <div className="flex flex-col gap-3">
         <h3 className="text-sm font-semibold">Attribuer un rôle</h3>
         <Input
           type="search"
           autoComplete="off"
           placeholder="Nom, prénom ou numéro"
           aria-label="Rechercher un membre"
-          className="h-14 bg-secondary/70"
+          className="h-14"
           value={recherche}
           onChange={(event) => setRecherche(event.target.value)}
         />
@@ -136,7 +137,7 @@ export function ComptesBureau({
       </div>
 
       {demande ? (
-        <div className="flex flex-col gap-3 rounded-xl border border-border bg-secondary/50 p-4">
+        <div className="flex flex-col gap-3 rounded-xl bg-secondary/50 p-4">
           <p className="text-sm leading-relaxed">{demande.texte}</p>
           <Button
             type="button"
@@ -179,7 +180,7 @@ function Carte({
   ) => void;
 }) {
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-border bg-secondary/40 p-4">
+    <li className="flex flex-col gap-3 rounded-xl bg-secondary/40 p-4">
       <div>
         <p className="text-sm font-semibold">{candidat.nomAffiche}</p>
         <p className="text-sm tabular-nums text-muted-foreground">
@@ -195,25 +196,30 @@ function Carte({
           </div>
         ) : null}
       </div>
-      <div className="flex flex-col gap-2">
+      <div
+        className="grid grid-cols-2 gap-2"
+        role="group"
+        aria-label={`Rôles de ${candidat.nomAffiche}`}
+      >
         {ROLES_GERABLES.map((role) => {
           const possede = candidat.roles.includes(role);
           const dernier = role === "ADMIN" && possede && nombreAdmins <= 1;
           return (
-            <Button
+            <button
               key={role}
               type="button"
-              variant={possede ? "outline" : "secondary"}
-              className="h-12 w-full"
               disabled={dernier}
+              aria-pressed={possede}
               onClick={() => onDemander(candidat, role, !possede)}
+              className={cn(
+                "inline-flex min-h-12 items-center justify-center rounded-xl border px-2 text-sm font-semibold touch-manipulation transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+                possede
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-card text-foreground",
+              )}
             >
-              {dernier
-                ? "Dernier administrateur"
-                : possede
-                  ? `Retirer ${LIBELLES_ROLE[role]}`
-                  : `Attribuer ${LIBELLES_ROLE[role]}`}
-            </Button>
+              {dernier ? "Dernier admin" : LIBELLES_ROLE[role]}
+            </button>
           );
         })}
       </div>

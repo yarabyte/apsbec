@@ -155,7 +155,7 @@ Chaque écran est conçu pour un téléphone de 360 px de large, utilisé d’un
 | E12 | Nouvelle dépense | Trésorier | Montant, catégorie, motif, photo du justificatif (appareil photo du téléphone), date. Statut « À valider » |
 | E13 | Dépenses à valider | Président | Carte avec photo agrandissable. Valider ou Rejeter (motif) |
 | E14 | Listes WhatsApp | Bureau | Choix : liste des cotisations ou liste d’une cotisation exceptionnelle. Aperçu du texte, bouton Copier, bouton Ouvrir WhatsApp |
-| E15 | Réglages | Admin | Tarifs (avec date d’effet), jour limite, seuil ❌, lien d’inscription à partager, comptes du bureau et rôles, journal d’audit |
+| E15 | Réglages | Admin | Hub mobile vers sous-écrans : tarifs (date d’effet), paiement (jour limite, seuil ❌, trésorier), caisse, lien d’inscription, catégories, comptes du bureau et rôles, journal d’audit |
 | E16 | Ma situation | Membre | Pastille, montant dû, grille des 12 mois, inscription de l’année payée ou non, bouton « Payer : contacter le trésorier » (lien WhatsApp) |
 | E17 | Mes reçus | Membre | Liste de ses versements et le texte de chaque reçu |
 | E18 | Mesures `/mesures` | Membre | Carnet personnel (poids, taille, tour de taille) : courbe d’évolution, saisie, historique, retrait. Données visibles uniquement par le membre. Partage WhatsApp volontaire du résumé texte |
