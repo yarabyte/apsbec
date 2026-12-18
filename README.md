@@ -31,6 +31,27 @@ npm run dev
 
 Vérifications : `npm run lint`, `npm run typecheck`, `npm test`.
 
+## Application installable (PWA)
+
+L’outil est une PWA : après déploiement en HTTPS (`gestion.apsbec.org`), les membres l’ajoutent à l’écran d’accueil (icône APSBEC, mode plein écran).
+
+### Android (Chrome)
+
+1. Ouvrir le site dans Chrome.
+2. Toucher **Installer l’application** sur le bandeau (ou menu ⋮ → « Installer l’appli » / « Ajouter à l’écran d’accueil »).
+
+### iPhone / iPad (Safari)
+
+1. Ouvrir le site dans **Safari** (pas depuis un autre navigateur).
+2. Toucher **Partager** → **Sur l’écran d’accueil** → **Ajouter**.
+3. Le bandeau dans l’app rappelle ces étapes si besoin.
+
+Régénérer les icônes (192, 512, maskable, apple 180) :
+
+```bash
+node scripts/icons.mjs
+```
+
 ## Déploiement sur Coolify
 
 ### 1. PostgreSQL 16

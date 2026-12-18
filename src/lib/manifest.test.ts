@@ -26,11 +26,26 @@ describe("manifest", () => {
         type: "image/png",
         purpose: "any",
       },
+      {
+        src: "/icons/icon-192-maskable.png",
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "maskable",
+      },
+      {
+        src: "/icons/icon-512-maskable.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
+      },
     ]);
   });
 
-  it("publie les icônes 192 et 512", () => {
+  it("publie les icônes any, maskable et apple-touch", () => {
+    expect(existsSync("public/icons/icon-180.png")).toBe(true);
     expect(existsSync("public/icons/icon-192.png")).toBe(true);
     expect(existsSync("public/icons/icon-512.png")).toBe(true);
+    expect(existsSync("public/icons/icon-192-maskable.png")).toBe(true);
+    expect(existsSync("public/icons/icon-512-maskable.png")).toBe(true);
   });
 });

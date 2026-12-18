@@ -1,11 +1,14 @@
 /* Coque statique et page hors ligne. Aucune donnée de membre n'est stockée. */
-const VERSION = "apsbec-coque-v1";
+const VERSION = "apsbec-coque-v2";
 const COQUE = [
   "/offline.html",
   "/manifest.webmanifest",
   "/logo.svg",
+  "/icons/icon-180.png",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
+  "/icons/icon-192-maskable.png",
+  "/icons/icon-512-maskable.png",
 ];
 
 self.addEventListener("install", (event) => {

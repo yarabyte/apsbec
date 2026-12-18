@@ -8,8 +8,11 @@ describe("service worker", () => {
     expect(source).toContain('"/offline.html"');
     expect(source).toContain('"/manifest.webmanifest"');
     expect(source).toContain('"/logo.svg"');
+    expect(source).toContain('"/icons/icon-180.png"');
     expect(source).toContain('"/icons/icon-192.png"');
     expect(source).toContain('"/icons/icon-512.png"');
+    expect(source).toContain('"/icons/icon-192-maskable.png"');
+    expect(source).toContain('"/icons/icon-512-maskable.png"');
     expect(source).toContain('cache.match("/offline.html")');
   });
 
