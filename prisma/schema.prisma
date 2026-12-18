@@ -56,6 +56,12 @@ enum DepenseStatut {
   REJETEE
 }
 
+enum TypeMesure {
+  POIDS
+  TAILLE
+  TOUR_TAILLE
+}
+
 model Reglages {
   id                 Int     @id @default(1)
   nomAssociation     String  @default("APSBEC")
@@ -103,6 +109,20 @@ model Membre {
   imputations     Imputation[]
   participations  ParticipationExceptionnelle[]
   sessions        Session[]
+  mesures         Mesure[]
+}
+
+model Mesure {
+  id        String     @id @default(cuid())
+  membreId  String
+  membre    Membre     @relation(fields: [membreId], references: [id])
+  type      TypeMesure
+  valeur    Int // POIDS : décigrammes ; TAILLE / TOUR_TAILLE : cm
+  datePrise DateTime   @db.Date
+  note      String?
+  creeLe    DateTime   @default(now())
+
+  @@index([membreId, type, datePrise])
 }
 
 model Suspension {

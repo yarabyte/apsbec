@@ -24,6 +24,7 @@ const ROLES_PAR_HREF: Record<string, readonly Role[]> = {
   "/ma-situation": [Role.MEMBRE],
   "/mes-recus": [Role.MEMBRE],
   "/exceptionnelles": [Role.TRESORIER, Role.ADMIN, Role.MEMBRE],
+  "/mesures": [Role.MEMBRE],
 };
 
 export function peutGererExceptionnelles(roles: readonly Role[]): boolean {

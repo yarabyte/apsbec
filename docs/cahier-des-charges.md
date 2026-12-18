@@ -16,6 +16,7 @@ L’outil web **apsbec.org** gère les environ 200 membres de l’APSBEC : inscr
 - Dépenses avec justificatif photo, validation par le président, solde de caisse.
 - Deux listes WhatsApp en texte : état des cotisations, et état d’une cotisation exceptionnelle.
 - Espace membre : consultation de sa situation par téléphone et code PIN.
+- Carnet de mesures personnel (poids, taille, tour de taille) avec courbe d’évolution ; partage WhatsApp volontaire du résumé texte. Invisible au bureau.
 
 **Hors périmètre (version 1)**
 
@@ -42,6 +43,7 @@ Cinq rôles. Un même compte peut cumuler plusieurs rôles (par exemple Préside
 | Consulter tous les membres et la caisse | Oui | Oui | Oui | Oui | Non |
 | Réinitialiser le PIN d’un membre | Oui | Oui | Non | Non | Non |
 | Voir sa propre situation et ses reçus | Oui | Oui | Oui | Oui | Oui |
+| Gérer son carnet de mesures (personnel) | Oui | Oui | Oui | Oui | Oui |
 | Consulter le journal d’audit | Oui | Non | Oui | Non | Non |
 
 Un trésorier qui saisit une dépense ne peut pas la valider, même s’il est aussi président : la validation exige un autre compte.
@@ -133,7 +135,7 @@ Chaque écran est conçu pour un téléphone de 360 px de large, utilisé d’un
 | Président | Accueil · Membres · Dépenses à valider · Listes |
 | Admin | Accueil · Membres · Listes · Réglages |
 | Bureau | Accueil · Membres · Listes |
-| Membre | Ma situation · Mes reçus · Exceptionnelles |
+| Membre | Ma situation · Mes reçus · Exceptionnelles · Mesures |
 
 ### Écrans
 
@@ -156,6 +158,7 @@ Chaque écran est conçu pour un téléphone de 360 px de large, utilisé d’un
 | E15 | Réglages | Admin | Tarifs (avec date d’effet), jour limite, seuil ❌, lien d’inscription à partager, comptes du bureau et rôles, journal d’audit |
 | E16 | Ma situation | Membre | Pastille, montant dû, grille des 12 mois, inscription de l’année payée ou non, bouton « Payer : contacter le trésorier » (lien WhatsApp) |
 | E17 | Mes reçus | Membre | Liste de ses versements et le texte de chaque reçu |
+| E18 | Mesures `/mesures` | Membre | Carnet personnel (poids, taille, tour de taille) : courbe d’évolution, saisie, historique, retrait. Données visibles uniquement par le membre. Partage WhatsApp volontaire du résumé texte |
 
 ## Formats WhatsApp
 
@@ -215,6 +218,18 @@ Trésorier : <nom du trésorier>
 Merci pour votre engagement !
 ```
 
+### Mesures (partage volontaire par le membre)
+
+Le membre ouvre WhatsApp avec le texte pré-rempli (`https://wa.me/?text=`) et choisit le destinataire. Le bureau n’a aucun accès à ces données dans l’outil.
+
+```
+*APSBEC — Mes mesures (poids)*
+18/12/2026 : 72,0 kg
+10/12/2026 : 72,5 kg
+01/12/2026 : 73,0 kg
+_Évolution : −1,0 kg_
+```
+
 ## Modèle de données
 
 Une seule table `Membre` porte à la fois les membres et les comptes du bureau : un trésorier est aussi un membre qui cotise. Un compte technique qui ne cotise pas a `cotisant = false`. Les montants sont des entiers en FCFA. Les mois sont des dates au 1er du mois. La table `Imputation` est un cache : elle est effacée puis recalculée pour un membre à chaque changement.
@@ -228,6 +243,7 @@ enum VersementType { COTISATION EXCEPTIONNELLE }
 enum EcheanceType { OUVERTURE INSCRIPTION MENSUALITE }
 enum ExceptionnelleType { FIXE_TOUS FIXE_CHOISIS LIBRE }
 enum DepenseStatut { A_VALIDER VALIDEE REJETEE }
+enum TypeMesure { POIDS TAILLE TOUR_TAILLE }
 
 model Reglages {
   id                 Int     @id @default(1)
@@ -274,6 +290,19 @@ model Membre {
   imputations     Imputation[]
   participations  ParticipationExceptionnelle[]
   sessions        Session[]
+  mesures         Mesure[]
+}
+
+model Mesure {
+  id        String     @id @default(cuid())
+  membreId  String
+  membre    Membre     @relation(fields: [membreId], references: [id])
+  type      TypeMesure
+  valeur    Int // POIDS : décigrammes (720 = 72,0 kg) ; TAILLE / TOUR_TAILLE : cm
+  datePrise DateTime   @db.Date
+  note      String?
+  creeLe    DateTime   @default(now())
+  @@index([membreId, type, datePrise])
 }
 
 model Suspension {

@@ -8,7 +8,8 @@ export type CleIcone =
   | "reglages"
   | "situation"
   | "recus"
-  | "exceptionnelles";
+  | "exceptionnelles"
+  | "mesures";
 
 export type Onglet = {
   cle: CleIcone;
@@ -27,6 +28,7 @@ export const TOUS_LES_ONGLETS: readonly Onglet[] = [
   { cle: "situation", libelle: "Ma situation", href: "/ma-situation" },
   { cle: "recus", libelle: "Mes reçus", href: "/mes-recus" },
   { cle: "exceptionnelles", libelle: "Exceptionnelles", href: "/exceptionnelles" },
+  { cle: "mesures", libelle: "Mesures", href: "/mesures" },
 ];
 
 export const MAXIMUM_ONGLETS = 5;

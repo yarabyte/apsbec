@@ -81,6 +81,9 @@ const ICONES: Record<CleIcone | "ellipsis" | "logout" | "chevron", Forme[]> = {
     { t: "p", d: "M22 4h-4" },
     { t: "c", cx: "4", cy: "20", r: "2" },
   ],
+  mesures: [
+    { t: "p", d: "M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" },
+  ],
   ellipsis: [
     { t: "c", cx: "12", cy: "12", r: "1" },
     { t: "c", cx: "19", cy: "12", r: "1" },

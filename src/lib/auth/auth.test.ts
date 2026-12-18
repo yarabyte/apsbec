@@ -110,6 +110,7 @@ describe("onglets par rôle", () => {
       "Ma situation",
       "Mes reçus",
       "Exceptionnelles",
+      "Mesures",
     ]);
   });
 
@@ -133,6 +134,7 @@ describe("onglets par rôle", () => {
       "Ma situation",
       "Mes reçus",
       "Exceptionnelles",
+      "Mesures",
     ]);
   });
 });
