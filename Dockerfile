@@ -1,6 +1,8 @@
 FROM node:20-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
+# postinstall = prisma generate : le schéma doit être présent avant npm ci
+COPY prisma ./prisma
 RUN npm ci
 
 FROM node:20-alpine AS build
