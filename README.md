@@ -1,6 +1,6 @@
 # APSBEC Gestion
 
-Outil web de gestion de l’association sportive APSBEC : membres, inscriptions, mensualités, cotisations exceptionnelles, dépenses, caisse et listes WhatsApp. Interface mobile d’abord, déployée sur **gestion.apsbec.org**.
+Outil web de gestion de l’association sportive APSBEC : membres, inscriptions, mensualités, cotisations exceptionnelles, dépenses, caisse et listes WhatsApp. Interface mobile d’abord, déployée sur **apsbec.org**.
 
 Stack : Next.js 15 (App Router) · TypeScript · Tailwind · shadcn/ui · Prisma · PostgreSQL 16 · Docker sur Coolify.
 
@@ -9,7 +9,7 @@ Stack : Next.js 15 (App Router) · TypeScript · Tailwind · shadcn/ui · Prisma
 | Variable | Exemple | Rôle |
 | --- | --- | --- |
 | `DATABASE_URL` | `postgresql://user:pass@host:5432/apsbec` | Connexion PostgreSQL |
-| `APP_URL` | `https://gestion.apsbec.org` | URL publique (liens, cookies) |
+| `APP_URL` | `https://apsbec.org` | URL publique (liens, cookies) |
 | `UPLOAD_DIR` | `/data/uploads` | Justificatifs (hors `public/`) |
 | `SEED_ADMIN_PHONE` | `6XX XX XX XX` | WhatsApp admin (seed uniquement) |
 | `SEED_ADMIN_PIN` | `123456` | PIN admin 6 chiffres (seed uniquement) |
@@ -33,7 +33,7 @@ Vérifications : `npm run lint`, `npm run typecheck`, `npm test`.
 
 ## Application installable (PWA)
 
-L’outil est une PWA : après déploiement en HTTPS (`gestion.apsbec.org`), les membres l’ajoutent à l’écran d’accueil (icône APSBEC, mode plein écran).
+L’outil est une PWA : après déploiement en HTTPS (`apsbec.org`), les membres l’ajoutent à l’écran d’accueil (icône APSBEC, mode plein écran).
 
 ### Android (Chrome)
 
@@ -64,7 +64,7 @@ Dans Coolify, créer un service **PostgreSQL 16**. Noter l’URL interne (ex. `p
 2. Variables d’environnement :
 
    - `DATABASE_URL` = URL interne PostgreSQL
-   - `APP_URL=https://gestion.apsbec.org`
+   - `APP_URL=https://apsbec.org`
    - `UPLOAD_DIR=/data/uploads`
    - `SEED_ADMIN_PHONE` / `SEED_ADMIN_PIN` (utilisés seulement pour le seed manuel)
    - `TZ=Africa/Douala`
@@ -75,8 +75,8 @@ Dans Coolify, créer un service **PostgreSQL 16**. Noter l’URL interne (ex. `p
 
 ### 3. Domaine et DNS
 
-1. Dans Coolify, attacher le domaine `gestion.apsbec.org` à l’application (HTTPS géré par Coolify).
-2. Chez le registrar : enregistrement **A** `gestion.apsbec.org` → IP publique du serveur Coolify.
+1. Dans Coolify, attacher le domaine `apsbec.org` à l’application (HTTPS géré par Coolify).
+2. Chez le registrar : enregistrement **A** `apsbec.org` → IP publique du serveur Coolify.
 
 ### 4. Premier lancement (seed)
 

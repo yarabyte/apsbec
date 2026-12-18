@@ -19,7 +19,7 @@ const ESPACE = "\u00A0";
 const REGLAGES: ReglagesListe = {
   nomAssociation: "APSBEC",
   telephoneTresorier: "+237677000000",
-  adresseSite: "gestion.apsbec.org",
+  adresseSite: "apsbec.org",
 };
 
 const TARIFS: TarifLedger[] = [
@@ -113,7 +113,7 @@ describe("texteListeCotisations", () => {
         `4. ❌ ESSOMBA Jean — doit 11${ESPACE}000 · retard 3 mois · Inscr. 2027 ❌`,
         "",
         "_Pour payer : trésorier au +237 677 00 00 00_",
-        "_Votre situation : gestion.apsbec.org_",
+        "_Votre situation : apsbec.org_",
       ].join("\n"),
     );
     expect(texte).not.toContain("ABSENT");
@@ -180,7 +180,7 @@ describe("texteListeCotisations", () => {
       d("2027-03-12"),
     );
     expect(texte).toContain("_Pour payer : contactez le trésorier_");
-    expect(texte).toContain("_Votre situation : gestion.apsbec.org_");
+    expect(texte).toContain("_Votre situation : apsbec.org_");
     expect(texte).toContain("✅ 0 à jour · ⚠️ 0 · ❌ 0");
   });
 });
@@ -347,6 +347,6 @@ describe("découpage et lien WhatsApp", () => {
     expect(messages.length).toBeGreaterThan(1);
     expect(duree).toBeLessThan(500);
     expect(texte.startsWith("*APSBEC — État des cotisations*")).toBe(true);
-    expect(texte).toContain("_Votre situation : gestion.apsbec.org_");
+    expect(texte).toContain("_Votre situation : apsbec.org_");
   });
 });

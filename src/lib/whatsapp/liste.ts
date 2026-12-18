@@ -7,7 +7,7 @@ import { formatFCFA, formatMontant } from "@/lib/money";
 import { formatPhone } from "@/lib/phone";
 
 export const LIMITE_MESSAGE = 4_000;
-export const ADRESSE_SITE = "gestion.apsbec.org";
+export const ADRESSE_SITE = "apsbec.org";
 
 const RESERVE_PREFIXE = "_(9999/9999)_\n".length;
 

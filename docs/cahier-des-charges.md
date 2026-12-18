@@ -4,7 +4,7 @@ Version du 17/12/2026 — Henri Mill, président de l’APSBEC
 
 ## Contexte et périmètre
 
-L’outil web **gestion.apsbec.org** gère les environ 200 membres de l’APSBEC : inscriptions annuelles, mensualités, cotisations exceptionnelles, dépenses et caisse. Il produit des listes à copier dans le groupe WhatsApp de l’association. Il est pensé d’abord pour le téléphone : chaque écran se lit et se manipule d’une main sur un écran de 360 px.
+L’outil web **apsbec.org** gère les environ 200 membres de l’APSBEC : inscriptions annuelles, mensualités, cotisations exceptionnelles, dépenses et caisse. Il produit des listes à copier dans le groupe WhatsApp de l’association. Il est pensé d’abord pour le téléphone : chaque écran se lit et se manipule d’une main sur un écran de 360 px.
 
 **Dans le périmètre**
 
@@ -177,7 +177,7 @@ _Au 12/03/2027 · Inscription 2027 : 5 000 · Mensualité : 2 000 FCFA_
 4. ❌ ESSOMBA Jean — doit 11 000 · retard 3 mois · Inscr. 2027 ❌
 
 _Pour payer : trésorier au +237 6XX XX XX XX_
-_Votre situation : gestion.apsbec.org_
+_Votre situation : apsbec.org_
 ```
 
 ### Liste d’une cotisation exceptionnelle (groupe)
@@ -450,10 +450,10 @@ Le dossier `lib/ledger` est le cœur métier. Il reçoit en entrée le membre, s
 1. Créer le dépôt Git privé `apsbec-gestion`.
 2. Dans Coolify, créer un service PostgreSQL 16 et noter son URL interne.
 3. Créer l’application depuis le dépôt, en build Dockerfile.
-4. Variables : `DATABASE_URL`, `APP_URL=https://gestion.apsbec.org`, `UPLOAD_DIR=/data/uploads`, `SEED_ADMIN_PHONE`, `SEED_ADMIN_PIN`, `TZ=Africa/Douala`.
+4. Variables : `DATABASE_URL`, `APP_URL=https://apsbec.org`, `UPLOAD_DIR=/data/uploads`, `SEED_ADMIN_PHONE`, `SEED_ADMIN_PIN`, `TZ=Africa/Douala`.
 5. Volume persistant monté sur `/data/uploads`.
 6. Commande de démarrage : `prisma migrate deploy` puis `node server.js`.
-7. DNS : un enregistrement A `gestion.apsbec.org` vers l’IP du serveur Coolify. Le certificat HTTPS est géré par Coolify.
+7. DNS : un enregistrement A `apsbec.org` vers l’IP du serveur Coolify. Le certificat HTTPS est géré par Coolify.
 8. Sauvegarde quotidienne de PostgreSQL dans Coolify, avec une copie hors du serveur, et sauvegarde hebdomadaire du volume des justificatifs.
 9. Premier lancement : `prisma db seed` crée le compte admin, les tarifs par défaut au 1er janvier 2027 et les catégories de dépenses.
 
@@ -710,7 +710,7 @@ Lis "Déploiement sur Coolify".
 
 1. Vérifie le Dockerfile : build reproductible, image finale sous 250 Mo, utilisateur non root, HEALTHCHECK sur /api/health (nouvelle route qui fait un SELECT 1).
 2. Le seed ne s'exécute pas au démarrage : ajoute un script npm "seed:prod" documenté dans le README.
-3. Rédige README.md : variables d'environnement, étapes Coolify (service PostgreSQL 16, application Dockerfile, volume /data/uploads, domaine gestion.apsbec.org, enregistrement DNS A), premier lancement (seed), sauvegardes (PostgreSQL quotidien dans Coolify, volume hebdomadaire), procédure de restauration testée une fois, mise à jour (push sur main → redéploiement).
+3. Rédige README.md : variables d'environnement, étapes Coolify (service PostgreSQL 16, application Dockerfile, volume /data/uploads, domaine apsbec.org, enregistrement DNS A), premier lancement (seed), sauvegardes (PostgreSQL quotidien dans Coolify, volume hebdomadaire), procédure de restauration testée une fois, mise à jour (push sur main → redéploiement).
 4. Ajoute un script scripts/import-membres.ts qui lit un CSV (nom;prenom;telephone;date_naissance;solde_ouverture) et crée les anciens membres en ACTIF, moisAdhesion 2027-01-01, avec un PIN provisoire aléatoire listé dans un fichier de sortie à transmettre aux membres, puis recalcule leurs imputations.
 
 Vérification : docker build puis docker run en local avec une base PostgreSQL répond sur /api/health.
