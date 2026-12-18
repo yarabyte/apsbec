@@ -1,0 +1,14 @@
+node_modules
+.next
+.git
+.cursor
+docs
+prompts
+coverage
+*.md
+.env*
+!.env.example
+npm-debug.log*
+.DS_Store
+.vercel
+*.tsbuildinfo

@@ -1,0 +1,13 @@
+---
+alwaysApply: true
+---
+- Projet : outil de gestion de l'association sportive APSBEC. Spécification complète : docs/cahier-des-charges.md. Relis la section concernée avant chaque tâche.
+- Interface 100 % en français. Montants en FCFA entiers, affichés "10 000 FCFA" (espace insécable). Dates JJ/MM/AAAA, fuseau Africa/Douala.
+- Mobile d'abord : chaque écran est conçu à 360 px de large, puis élargi. Cibles tactiles d'au moins 48 px. Navigation par barre d'onglets en bas. Montants saisis avec inputmode="numeric".
+- Stack : Next.js 15 App Router, TypeScript strict, Tailwind, shadcn/ui, Prisma, PostgreSQL, zod, react-hook-form, date-fns. Aucune autre dépendance sans me demander.
+- Server Components par défaut. "use client" seulement pour l'interactivité.
+- Toute mutation est une Server Action qui : 1) valide l'entrée avec zod, 2) appelle requireRole(), 3) écrit dans une transaction Prisma, 4) écrit le JournalAudit si le cahier des charges le prévoit, 5) appelle recalculerMembre(membreId) si cela touche ses cotisations.
+- Le moteur src/lib/ledger est pur : aucun import de Prisma ni de Next, aucun appel à new Date() sans argument. La date de référence est toujours un paramètre.
+- On ne supprime jamais un versement ni une dépense : on annule ou on rejette avec un motif.
+- Couleurs : vert #279F14 (primaire), rouge #ED1212, jaune #F9D500, vert foncé #005523, texte #231111.
+- À la fin de chaque tâche, npm run lint, npm run typecheck et npm test doivent passer.

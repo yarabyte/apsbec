@@ -1,0 +1,224 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  TRESORIER
+  PRESIDENT
+  BUREAU
+  MEMBRE
+}
+
+enum StatutMembre {
+  EN_ATTENTE
+  ACTIF
+  SUSPENDU
+  DEMISSIONNAIRE
+  REFUSE
+}
+
+enum TarifType {
+  INSCRIPTION
+  MENSUALITE
+}
+
+enum ModePaiement {
+  ESPECES
+  MOBILE_MONEY
+}
+
+enum VersementType {
+  COTISATION
+  EXCEPTIONNELLE
+}
+
+enum EcheanceType {
+  OUVERTURE
+  INSCRIPTION
+  MENSUALITE
+}
+
+enum ExceptionnelleType {
+  FIXE_TOUS
+  FIXE_CHOISIS
+  LIBRE
+}
+
+enum DepenseStatut {
+  A_VALIDER
+  VALIDEE
+  REJETEE
+}
+
+model Reglages {
+  id                 Int     @id @default(1)
+  nomAssociation     String  @default("APSBEC")
+  jourLimite         Int     @default(10)
+  seuilRetardMois    Int     @default(2)
+  telephoneTresorier String?
+  soldeInitialCaisse Int     @default(0)
+  updatedAt          DateTime @updatedAt
+}
+
+model Tarif {
+  id          String    @id @default(cuid())
+  type        TarifType
+  montant     Int
+  dateEffet   DateTime  @db.Date // 1er du mois
+  createdById String
+  createdAt   DateTime  @default(now())
+  @@unique([type, dateEffet])
+}
+
+model Membre {
+  id              String       @id @default(cuid())
+  nom             String
+  prenom          String
+  telephone       String       @unique // E.164 : +2376XXXXXXXX
+  dateNaissance   DateTime     @db.Date
+  pinHash         String
+  roles           Role[]       @default([MEMBRE])
+  cotisant        Boolean      @default(true)
+  statut          StatutMembre @default(EN_ATTENTE)
+  dateDemande     DateTime     @default(now())
+  moisAdhesion    DateTime?    @db.Date
+  moisDemission   DateTime?    @db.Date
+  soldeOuverture  Int          @default(0) // + dette, - avance
+  motifRefus      String?
+  valideParId     String?
+  valideLe        DateTime?
+  echecsConnexion Int          @default(0)
+  bloqueJusqua    DateTime?
+  pinLongueur     Int?
+  pinAChanger     Boolean      @default(false)
+  createdAt       DateTime     @default(now())
+  suspensions     Suspension[]
+  versements      Versement[]  @relation("VersementsMembre")
+  imputations     Imputation[]
+  participations  ParticipationExceptionnelle[]
+  sessions        Session[]
+}
+
+model Suspension {
+  id          String    @id @default(cuid())
+  membreId    String
+  membre      Membre    @relation(fields: [membreId], references: [id])
+  moisDebut   DateTime  @db.Date
+  moisFin     DateTime? @db.Date // null = en cours
+  motif       String
+  createdById String
+  createdAt   DateTime  @default(now())
+}
+
+model Versement {
+  id               String        @id @default(cuid())
+  membreId         String
+  membre           Membre        @relation("VersementsMembre", fields: [membreId], references: [id])
+  type             VersementType
+  exceptionnelleId String?
+  exceptionnelle   CotisationExceptionnelle? @relation(fields: [exceptionnelleId], references: [id])
+  montant          Int
+  mode             ModePaiement
+  reference        String? // obligatoire si MOBILE_MONEY
+  date             DateTime      @db.Date
+  numeroRecu       String        @unique // 2027-0042
+  texteRecu        String        @db.Text
+  annule           Boolean       @default(false)
+  motifAnnulation  String?
+  annuleLe         DateTime?
+  annuleParId      String?
+  saisiParId       String
+  jetonIdempotence String?       @unique
+  createdAt        DateTime      @default(now())
+  imputations      Imputation[]
+  @@index([membreId, date])
+}
+
+model Imputation {
+  id          String       @id @default(cuid())
+  versementId String
+  versement   Versement    @relation(fields: [versementId], references: [id])
+  membreId    String
+  membre      Membre       @relation(fields: [membreId], references: [id])
+  echeance    EcheanceType
+  annee       Int?
+  mois        Int? // 1 à 12
+  montant     Int
+  @@index([membreId])
+}
+
+model CompteurRecu {
+  annee   Int @id
+  dernier Int @default(0)
+}
+
+model CotisationExceptionnelle {
+  id           String             @id @default(cuid())
+  titre        String
+  type         ExceptionnelleType
+  montant      Int? // null si LIBRE
+  dateLimite   DateTime?          @db.Date
+  objectif     Int? // collecte libre
+  cloturee     Boolean            @default(false)
+  createdById  String
+  createdAt    DateTime           @default(now())
+  participants ParticipationExceptionnelle[]
+  versements   Versement[]
+}
+
+model ParticipationExceptionnelle {
+  cotisationId String
+  cotisation   CotisationExceptionnelle @relation(fields: [cotisationId], references: [id])
+  membreId     String
+  membre       Membre @relation(fields: [membreId], references: [id])
+  @@id([cotisationId, membreId])
+}
+
+model CategorieDepense {
+  id       String    @id @default(cuid())
+  nom      String    @unique
+  actif    Boolean   @default(true)
+  depenses Depense[]
+}
+
+model Depense {
+  id             String           @id @default(cuid())
+  montant        Int
+  categorieId    String
+  categorie      CategorieDepense @relation(fields: [categorieId], references: [id])
+  motif          String
+  date           DateTime         @db.Date
+  justificatif   String? // chemin du fichier image
+  statut         DepenseStatut    @default(A_VALIDER)
+  saisieParId    String
+  valideeParId   String?
+  valideeLe      DateTime?
+  motifRejet     String?
+  createdAt      DateTime         @default(now())
+}
+
+model Session {
+  id        String   @id // jeton aléatoire hashé
+  membreId  String
+  membre    Membre   @relation(fields: [membreId], references: [id])
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model JournalAudit {
+  id        String   @id @default(cuid())
+  acteurId  String
+  action    String // ex. VERSEMENT_ANNULE
+  entite    String
+  entiteId  String
+  details   Json?
+  createdAt DateTime @default(now())
+  @@index([entite, entiteId])
+  @@index([createdAt])
+}
