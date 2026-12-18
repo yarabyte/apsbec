@@ -22,7 +22,7 @@ const ACTIONS: { id: ActionFiche; libelle: string; destructif?: boolean }[] = [
   { id: "demission", libelle: "Démission", destructif: true },
   { id: "solde", libelle: "Solde d'ouverture" },
   { id: "pin", libelle: "Réinitialiser le PIN" },
-  { id: "identite", libelle: "Modifier l'identité" },
+  { id: "identite", libelle: "Corriger nom, prénom et numéro" },
 ];
 
 export function MenuFiche({ contexte }: { contexte: ContexteFiche }) {

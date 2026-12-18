@@ -113,13 +113,15 @@ function Coquille({
   children: ReactNode;
 }) {
   return (
-    <Drawer open={ouvert} onOpenChange={onOuvertChange}>
-      <DrawerContent className="max-h-[90vh] overflow-y-auto">
-        <DrawerHeader className="text-left">
+    <Drawer open={ouvert} onOpenChange={onOuvertChange} repositionInputs>
+      <DrawerContent className="flex max-h-[90dvh] flex-col overflow-hidden pb-[env(safe-area-inset-bottom)]">
+        <DrawerHeader className="shrink-0 text-left">
           <DrawerTitle>{titre}</DrawerTitle>
           <DrawerDescription>{description}</DrawerDescription>
         </DrawerHeader>
-        {children}
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain">
+          {children}
+        </div>
       </DrawerContent>
     </Drawer>
   );
@@ -135,7 +137,7 @@ function Pied({
   variant?: "default" | "destructive";
 }) {
   return (
-    <DrawerFooter>
+    <DrawerFooter className="sticky bottom-0 z-10 mt-auto border-t border-border bg-popover/95 backdrop-blur supports-backdrop-filter:bg-popover/80">
       <Button
         type="submit"
         size="lg"
@@ -958,7 +960,7 @@ function TiroirIdentite({
         appliquerEchec(form, resultat);
         return;
       }
-      notifierSucces("Identité enregistrée.");
+      notifierSucces("Infos du membre enregistrées.");
       onFermer();
       router.refresh();
     } catch {
@@ -974,12 +976,12 @@ function TiroirIdentite({
     <Coquille
       ouvert={ouvert}
       onOuvertChange={changer}
-      titre="Modifier l'identité"
-      description={contexte.nomAffiche}
+      titre="Corriger les infos du membre"
+      description={`${contexte.nomAffiche} — nom, prénom, WhatsApp et date de naissance`}
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
-          <div className="flex flex-col gap-4 px-4">
+          <div className="flex flex-col gap-4 px-4 pb-2">
             <FormField
               control={form.control}
               name="nom"
@@ -1097,7 +1099,7 @@ function TiroirIdentite({
             </fieldset>
             <Alerte message={form.formState.errors.root?.message} />
           </div>
-          <Pied enCours={enCours} libelle="Confirmer la modification" />
+          <Pied enCours={enCours} libelle="Enregistrer les infos" />
         </form>
       </Form>
     </Coquille>
