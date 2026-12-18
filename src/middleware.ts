@@ -8,6 +8,10 @@ function estPublic(pathname: string): boolean {
   return PUBLICS.has(pathname);
 }
 
+function estSonde(pathname: string): boolean {
+  return pathname === "/api/health";
+}
+
 function estStatique(pathname: string): boolean {
   return (
     pathname === "/manifest.webmanifest" ||
@@ -27,7 +31,7 @@ function suite(request: NextRequest) {
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (estPublic(pathname) || estStatique(pathname)) {
+  if (estPublic(pathname) || estStatique(pathname) || estSonde(pathname)) {
     return suite(request);
   }
 

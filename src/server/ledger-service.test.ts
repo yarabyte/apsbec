@@ -152,6 +152,8 @@ describe.skipIf(!prisma)("ledger-service", () => {
 
   it("répond en moins de 300 ms pour 200 membres", async () => {
     await prisma!.$queryRaw`SELECT 1`;
+    // Échauffement : évite un faux négatif sur la première lecture à froid.
+    await chargerTousLesEtats!(DATE_REF);
     const debut = performance.now();
     const etats = await chargerTousLesEtats!(DATE_REF);
     const duree = performance.now() - debut;

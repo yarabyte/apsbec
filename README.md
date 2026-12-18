@@ -1,82 +1,114 @@
-# APSBEC Gestion — kit de démarrage pour Cursor
+# APSBEC Gestion
 
-Ce kit sert à construire **gestion.apsbec.org** avec Cursor. C'est l'outil web de gestion de l'APSBEC : membres, inscriptions annuelles, mensualités, cotisations exceptionnelles, dépenses, caisse et listes WhatsApp. Il est pensé d'abord pour le téléphone.
+Outil web de gestion de l’association sportive APSBEC : membres, inscriptions, mensualités, cotisations exceptionnelles, dépenses, caisse et listes WhatsApp. Interface mobile d’abord, déployée sur **gestion.apsbec.org**.
 
-Stack : Next.js 15 (App Router) · TypeScript · Tailwind · shadcn/ui · Prisma · PostgreSQL 16 · déploiement Docker sur Coolify.
+Stack : Next.js 15 (App Router) · TypeScript · Tailwind · shadcn/ui · Prisma · PostgreSQL 16 · Docker sur Coolify.
 
-## Contenu du kit
+## Variables d’environnement
 
-```
-apsbec-kit/
-├── README.md                     ← ce fichier
-├── .cursor/rules/apsbec.mdc      ← règles permanentes (prompt P0), lues par Cursor à chaque demande
-├── docs/cahier-des-charges.md    ← spécification complète : règles de gestion, écrans, modèle de données
-├── prompts/P01 … P14             ← un prompt par étape, à donner dans l'ordre
-└── public/logo.svg               ← logo de l'association
-```
-
-## Prérequis sur ton poste
-
-- Node.js 20 ou plus récent et npm
-- Docker, pour une base PostgreSQL locale :
-  `docker run -d --name apsbec-db -e POSTGRES_PASSWORD=apsbec -e POSTGRES_DB=apsbec -p 5432:5432 postgres:16`
-- Cursor, en mode Agent
-- Un dépôt Git privé `apsbec-gestion`, pour le déploiement Coolify
-
-## Démarrage
-
-1. Dézippe le kit et ouvre le dossier `apsbec-kit` dans Cursor. Il devient la racine du projet : le prompt P1 crée l'application Next.js directement dedans.
-2. Vérifie que `.cursor/rules/apsbec.mdc` apparaît dans Cursor, sous Settings → Rules. Ces règles s'appliquent à toutes les demandes.
-3. Lance `git init` et fais un premier commit du kit.
-4. Pour chaque prompt, de P01 à P14 :
-   - ouvre une **nouvelle conversation** Agent ;
-   - colle tout le texte du fichier qui suit la ligne `---` ;
-   - laisse l'agent travailler, puis fais toi-même la **Vérification** écrite à la fin du prompt ;
-   - si elle est verte, fais un commit (`git commit -m "P03 moteur de calcul"`), sinon demande à l'agent de corriger dans la même conversation.
-
-## Les étapes
-
-| Prompt | Étape | Ce qui doit marcher à la fin |
+| Variable | Exemple | Rôle |
 | --- | --- | --- |
-| P01 | Socle du projet et coque mobile | Build OK, coque lisible à 375 px |
-| P02 | Base de données, seed, utilitaires | Migration et seed passent, tests phone et money verts |
-| P03 | **Moteur de calcul** | Tous les tests du moteur verts (cas A à F et cas limites) |
-| P04 | Inscription publique, connexion, sessions | Inscription, connexion par PIN, blocage après 5 échecs |
-| P05 | Validation des inscriptions, membres, fiche | Fiche avec grille des 12 mois, 200 membres en moins de 300 ms |
-| P06 | Encaisser, reçu, annulation | Cas A rejoué dans l'interface, reçu WhatsApp conforme |
-| P07 | Statuts et solde d'ouverture | Suspension, démission, reprise d'un ancien membre |
-| P08 | Cotisations exceptionnelles | Collecte ciblée, sans effet sur les mensualités |
-| P09 | Dépenses, justificatifs, caisse | Photo compressée, validation par le président, solde juste |
-| P10 | Listes WhatsApp | Liste des cotisations et liste exceptionnelle prêtes à coller |
-| P11 | Espace membre | Le membre ne voit que ses données |
-| P12 | Réglages, comptes du bureau, journal | Changement de tarif sans effet sur le passé |
-| P13 | Finitions mobile et tests de bout en bout | 3 tests Playwright verts en vue mobile |
-| P14 | Déploiement Coolify | Image Docker qui répond sur /api/health |
+| `DATABASE_URL` | `postgresql://user:pass@host:5432/apsbec` | Connexion PostgreSQL |
+| `APP_URL` | `https://gestion.apsbec.org` | URL publique (liens, cookies) |
+| `UPLOAD_DIR` | `/data/uploads` | Justificatifs (hors `public/`) |
+| `SEED_ADMIN_PHONE` | `6XX XX XX XX` | WhatsApp admin (seed uniquement) |
+| `SEED_ADMIN_PIN` | `123456` | PIN admin 6 chiffres (seed uniquement) |
+| `TZ` | `Africa/Douala` | Fuseau horaire |
 
-**Ne passe pas à P04 tant que P03 n'est pas entièrement vert.** Tout le reste repose sur le moteur de calcul. Une erreur dans ce module fausse chaque montant affiché, chaque reçu et chaque liste.
+Voir aussi [`.env.example`](.env.example). Ne jamais committer `.env`.
 
-## Règles de gestion en bref
+## Développement local
 
-Le détail et les exemples chiffrés sont dans `docs/cahier-des-charges.md`, section « Règles de gestion ».
+```bash
+cp .env.example .env
+# Ajuster DATABASE_URL, SEED_ADMIN_PHONE, SEED_ADMIN_PIN
 
-- **Montants par défaut** : inscription annuelle de 5 000 FCFA et mensualité de 2 000 FCFA. L'admin peut les changer, avec effet au 1er d'un mois futur uniquement.
-- **Ordre d'imputation d'un versement** :
-  1. l'inscription de l'année en cours ;
-  2. les dettes, de la plus ancienne à la plus récente ;
-  3. l'avance sur les mois suivants.
-- **Exemple** : un membre qui n'a pas payé l'inscription 2027 et doit 2 mois verse 10 000. Il paie 5 000 d'inscription, 4 000 pour les 2 mois, et 1 000 en avance sur le 3e mois.
-- **Jour limite** : réglable, 10 par défaut. Le mois en cours ne compte en retard qu'à partir du lendemain de ce jour.
-- **Suspension** : rien n'est dû pendant la suspension. Si le membre est actif au moins un mois dans l'année, l'inscription de l'année reste due en entier.
-- **Ancien membre** : il entre dans l'outil avec janvier 2027 comme mois d'adhésion. Tout ce qu'il devait avant va dans son solde d'ouverture.
+npm ci
+npx prisma migrate dev
+npm run db:seed
+npm run dev
+```
 
-## Mise en production
+Vérifications : `npm run lint`, `npm run typecheck`, `npm test`.
 
-Le prompt P14 rédige le README technique de l'application et un script d'import des anciens membres depuis un CSV. Il fixe aussi les étapes Coolify :
+## Déploiement sur Coolify
 
-1. Créer un service PostgreSQL 16.
-2. Créer l'application en build Dockerfile, avec un volume persistant monté sur `/data/uploads`.
-3. Ajouter un enregistrement DNS A `gestion.apsbec.org` vers l'IP du serveur Coolify.
-4. Lancer le seed une seule fois.
-5. Activer les sauvegardes quotidiennes de la base.
+### 1. PostgreSQL 16
 
-Avant d'envoyer le lien d'inscription dans le groupe WhatsApp, coche toute la liste « Recette avant mise en service » à la fin du cahier des charges.
+Dans Coolify, créer un service **PostgreSQL 16**. Noter l’URL interne (ex. `postgresql://…@postgres:5432/apsbec`) : c’est `DATABASE_URL`.
+
+### 2. Application (Dockerfile)
+
+1. Créer une application depuis le dépôt Git privé `yarabyte/apsbec`, branche `main`, build **Dockerfile**.
+2. Variables d’environnement :
+
+   - `DATABASE_URL` = URL interne PostgreSQL
+   - `APP_URL=https://gestion.apsbec.org`
+   - `UPLOAD_DIR=/data/uploads`
+   - `SEED_ADMIN_PHONE` / `SEED_ADMIN_PIN` (utilisés seulement pour le seed manuel)
+   - `TZ=Africa/Douala`
+
+3. Volume persistant monté sur `/data/uploads`.
+4. Port exposé : `3000`. La commande de démarrage du Dockerfile exécute `prisma migrate deploy` puis `node server.js`.
+5. Healthcheck : `/api/health` (SELECT 1).
+
+### 3. Domaine et DNS
+
+1. Dans Coolify, attacher le domaine `gestion.apsbec.org` à l’application (HTTPS géré par Coolify).
+2. Chez le registrar : enregistrement **A** `gestion.apsbec.org` → IP publique du serveur Coolify.
+
+### 4. Premier lancement (seed)
+
+Le seed **ne s’exécute pas** au démarrage du conteneur (image de production allégée). Après le premier déploiement réussi, depuis une machine de confiance qui a Node 20, le dépôt, et l’accès réseau à PostgreSQL Coolify :
+
+```bash
+export DATABASE_URL="postgresql://…@…:5432/apsbec"   # URL joignable depuis cette machine
+export SEED_ADMIN_PHONE="6XX XX XX XX"
+export SEED_ADMIN_PIN="123456"
+npm ci
+npx prisma migrate deploy   # déjà fait au démarrage du conteneur ; inoffensif si à jour
+npm run seed:prod
+```
+
+Cela crée les réglages, les tarifs au 1er janvier 2027, les catégories de dépenses et le compte admin.
+
+### 5. Import des anciens membres (optionnel)
+
+Même contexte que le seed (Node + `DATABASE_URL`). CSV séparateur `;` : `nom;prenom;telephone;date_naissance;solde_ouverture`
+
+```bash
+npm run import:membres -- chemin/membres.csv pins-a-transmettre.csv
+```
+
+Membres créés en `ACTIF`, `moisAdhesion` 2027-01-01, PIN provisoire dans le fichier de sortie (à transmettre puis supprimer). Les imputations sont recalculées.
+
+## Sauvegardes
+
+| Cible | Fréquence | Où |
+| --- | --- | --- |
+| PostgreSQL | Quotidienne | Sauvegarde Coolify + copie hors serveur |
+| Volume `/data/uploads` | Hebdomadaire | Export du volume hors serveur |
+
+### Restauration (à tester une fois)
+
+1. **Base** : restaurer le dump PostgreSQL Coolify sur une instance de test (ou en production hors heures), vérifier `SELECT count(*) FROM "Membre"` et la connexion admin.
+2. **Justificatifs** : remonter l’archive du volume sur `/data/uploads`, vérifier qu’une dépense avec photo s’affiche via `/api/justificatifs/[id]`.
+3. Confirmer `/api/health` → 200.
+
+Documenter la date du test de restauration dans les notes d’exploitation de l’association.
+
+## Mises à jour
+
+1. Pousser sur `main` (`git push origin main`).
+2. Coolify redéploie (webhook Git ou redéploiement manuel).
+3. Au démarrage : `prisma migrate deploy` applique les migrations, puis l’app démarre.
+4. Ne pas relancer `seed:prod` (idempotent pour l’admin/tarifs, mais inutile à chaque déploiement).
+
+## Scripts utiles
+
+| Script | Rôle |
+| --- | --- |
+| `npm run seed:prod` | Seed production (manuel, une fois) |
+| `npm run import:membres -- fichier.csv` | Import CSV + fichier PIN |
+| `npm run db:migrate` | Migrations en local |
+| `npm test` | Tests Vitest |
