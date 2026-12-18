@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { IconeEllipsis, IconeOnglet } from "@/components/app-shell/icone-nav";
@@ -40,13 +41,8 @@ function LienOnglet({
   );
 }
 
-export function BottomNav({
-  onglets,
-  pathname,
-}: {
-  onglets: Onglet[];
-  pathname: string;
-}) {
+export function BottomNav({ onglets }: { onglets: Onglet[] }) {
+  const pathname = usePathname() || "/";
   const { visibles, surplus } = repartirOnglets(onglets);
   const plusActif = surplus.some((onglet) =>
     estOngletActif(pathname, onglet.href),

@@ -20,7 +20,6 @@ export default async function LayoutEspace({
   return (
     <AppShell
       onglets={ongletsPourRoles(session.membre.roles)}
-      pathname={chemin ?? "/"}
       nomConnecte={nomAffiche(session.membre.nom, session.membre.prenom)}
     >
       {children}

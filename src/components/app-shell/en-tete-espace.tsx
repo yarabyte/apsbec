@@ -1,3 +1,7 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+
 import { deconnecter } from "@/app/(espace)/actions";
 import { AppHeader } from "@/components/app-shell/app-header";
 import { IconeLogout } from "@/components/app-shell/icone-nav";
@@ -5,13 +9,13 @@ import { titreDePage, type Onglet } from "@/components/app-shell/onglets";
 
 export function EnTeteEspace({
   onglets,
-  pathname,
   nomConnecte,
 }: {
   onglets: Onglet[];
-  pathname: string;
   nomConnecte: string;
 }) {
+  const pathname = usePathname() || "/";
+
   return (
     <AppHeader
       titre={titreDePage(pathname, onglets)}
