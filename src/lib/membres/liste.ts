@@ -19,6 +19,8 @@ export type LigneListe = {
   nom: string;
   prenom: string;
   telephone: string;
+  /** Affichage (+237 …), distinct du numéro normalisé pour la recherche. */
+  telephoneAffiche: string;
   statut: StatutListe;
   pastille: Pastille;
   montantDu: string;
@@ -41,7 +43,7 @@ export const PUCES_FILTRE: {
   { id: "alerte", libelle: "Alerte", aria: "Alerte", pastille: "ALERTE" },
   { id: "retard", libelle: "En retard", aria: "En retard", pastille: "RETARD" },
   { id: "suspendus", libelle: "Suspendus", aria: "Suspendus" },
-  { id: "demissionnaires", libelle: "Démissionnaires", aria: "Démissionnaires" },
+  { id: "demissionnaires", libelle: "Démis.", aria: "Démissionnaires" },
 ];
 
 export function lireFiltre(valeur: string | undefined): FiltreMembre {

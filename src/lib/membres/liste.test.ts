@@ -12,9 +12,10 @@ function ligne(partiel: Partial<LigneListe> & Pick<LigneListe, "id" | "nom">): L
   return {
     prenom: "Paul",
     telephone: "+237677000000",
+    telephoneAffiche: "+237 677 00 00 00",
     statut: "ACTIF",
     pastille: "A_JOUR",
-    montantDu: "0 FCFA",
+    montantDu: "0\u00A0FCFA",
     ...partiel,
   };
 }
